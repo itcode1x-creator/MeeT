@@ -45,6 +45,7 @@ jobs:
           sed -i -E "s/com.android.tools.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.7.3/" android/build.gradle
           sed -i -E "s#gradle-[0-9.]+-(all|bin)\.zip#gradle-8.9-all.zip#" android/gradle/wrapper/gradle-wrapper.properties
           sed -i -E "s/compileSdkVersion = [0-9]+/compileSdkVersion = 35/" android/variables.gradle
+          sed -i -E "s/minSdkVersion = [0-9]+/minSdkVersion = 24/" android/variables.gradle
           grep -n -E "tools.build:gradle|google-services" android/build.gradle || true
           grep -n distributionUrl android/gradle/wrapper/gradle-wrapper.properties
           grep -n -E "SdkVersion" android/variables.gradle
