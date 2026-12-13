@@ -10,8 +10,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Loyiha fayllarini tayyorlash (MeeT.zip bo'lsa ochiladi)
-        run: if [ -f MeeT.zip ]; then unzip -q -o MeeT.zip && cp -a MeeT/. . ; fi
+      - name: Loyiha fayllarini tayyorlash (MeeT zip istalgan joydan topiladi)
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" - <<'EOF'
+          import glob, os, re, shutil, sys, zipfile
+          zs = [z for z in glob.glob('**/*.zip', recursive=True)
+                if re.search(r'meet', os.path.basename(z), re.I) and 'node_modules' not in z and not z.startswith('_p')]
+          print('Topilgan zip fayllar:', zs)
+          if zs:
+              zs.sort(key=lambda z: (os.path.basename(z).lower() != 'meet.zip', len(z), z))
+              z = zs[0]; print('Ishlatiladi:', z)
+              shutil.rmtree('_p', ignore_errors=True)
+              zipfile.ZipFile(z).extractall('_p')
+              pk = sorted([os.path.dirname(x) for x in glob.glob('_p/**/package.json', recursive=True) if 'node_modules' not in x], key=len)
+              if not pk:
+                  sys.exit("XATO: zip ichida package.json yo'q")
+              shutil.copytree(pk[0], '.', dirs_exist_ok=True)
+              shutil.rmtree('_p', ignore_errors=True)
+          if not os.path.exists('package.json'):
+              print("Repo ildizidagi fayllar:", sorted(os.listdir('.')))
+              sys.exit("XATO: package.json ham, MeeT zip ham topilmadi. MeeT.zip ni repoga yuklang.")
+          print('Tayyor. Ildizdagi fayllar:', sorted(os.listdir('.')))
+          EOF
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - uses: actions/setup-java@v4
@@ -58,9 +80,30 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Loyiha fayllarini tayyorlash (MeeT.zip bo'lsa ochiladi)
+      - name: Loyiha fayllarini tayyorlash (MeeT zip istalgan joydan topiladi)
         shell: bash
-        run: if [ -f MeeT.zip ]; then python -m zipfile -e MeeT.zip . && cp -a MeeT/. . ; fi
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" - <<'EOF'
+          import glob, os, re, shutil, sys, zipfile
+          zs = [z for z in glob.glob('**/*.zip', recursive=True)
+                if re.search(r'meet', os.path.basename(z), re.I) and 'node_modules' not in z and not z.startswith('_p')]
+          print('Topilgan zip fayllar:', zs)
+          if zs:
+              zs.sort(key=lambda z: (os.path.basename(z).lower() != 'meet.zip', len(z), z))
+              z = zs[0]; print('Ishlatiladi:', z)
+              shutil.rmtree('_p', ignore_errors=True)
+              zipfile.ZipFile(z).extractall('_p')
+              pk = sorted([os.path.dirname(x) for x in glob.glob('_p/**/package.json', recursive=True) if 'node_modules' not in x], key=len)
+              if not pk:
+                  sys.exit("XATO: zip ichida package.json yo'q")
+              shutil.copytree(pk[0], '.', dirs_exist_ok=True)
+              shutil.rmtree('_p', ignore_errors=True)
+          if not os.path.exists('package.json'):
+              print("Repo ildizidagi fayllar:", sorted(os.listdir('.')))
+              sys.exit("XATO: package.json ham, MeeT zip ham topilmadi. MeeT.zip ni repoga yuklang.")
+          print('Tayyor. Ildizdagi fayllar:', sorted(os.listdir('.')))
+          EOF
       - uses: actions/setup-node@v4
         with: {node-version: 20}
       - run: npm install
@@ -78,8 +121,30 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Loyiha fayllarini tayyorlash (MeeT.zip bo'lsa ochiladi)
-        run: if [ -f MeeT.zip ]; then unzip -q -o MeeT.zip && cp -a MeeT/. . ; fi
+      - name: Loyiha fayllarini tayyorlash (MeeT zip istalgan joydan topiladi)
+        shell: bash
+        run: |
+          PY=$(command -v python3 || command -v python)
+          "$PY" - <<'EOF'
+          import glob, os, re, shutil, sys, zipfile
+          zs = [z for z in glob.glob('**/*.zip', recursive=True)
+                if re.search(r'meet', os.path.basename(z), re.I) and 'node_modules' not in z and not z.startswith('_p')]
+          print('Topilgan zip fayllar:', zs)
+          if zs:
+              zs.sort(key=lambda z: (os.path.basename(z).lower() != 'meet.zip', len(z), z))
+              z = zs[0]; print('Ishlatiladi:', z)
+              shutil.rmtree('_p', ignore_errors=True)
+              zipfile.ZipFile(z).extractall('_p')
+              pk = sorted([os.path.dirname(x) for x in glob.glob('_p/**/package.json', recursive=True) if 'node_modules' not in x], key=len)
+              if not pk:
+                  sys.exit("XATO: zip ichida package.json yo'q")
+              shutil.copytree(pk[0], '.', dirs_exist_ok=True)
+              shutil.rmtree('_p', ignore_errors=True)
+          if not os.path.exists('package.json'):
+              print("Repo ildizidagi fayllar:", sorted(os.listdir('.')))
+              sys.exit("XATO: package.json ham, MeeT zip ham topilmadi. MeeT.zip ni repoga yuklang.")
+          print('Tayyor. Ildizdagi fayllar:', sorted(os.listdir('.')))
+          EOF
       - uses: actions/download-artifact@v4
         with: {path: art}
       - name: Sayt papkasini yig'ish
